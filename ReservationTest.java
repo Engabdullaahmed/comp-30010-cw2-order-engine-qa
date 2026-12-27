@@ -42,9 +42,9 @@ class InventoryService {
 
     private int available;
     InventoryService(int stock) { available = stock; }
-    int available() { return available; }
+    synchronized int available() { return available; }
 
-    Result reserve(int requested, boolean vip) {
+    synchronized Result reserve(int requested, boolean vip) {
         if (requested <= 0) {
             return new Result(Status.REJECTED_INVALID_QTY, 0);
         }
@@ -59,7 +59,7 @@ class InventoryService {
         if (vip && reserved > 0) {   // VIP keeps the part in stock
             return new Result(Status.BACKORDERED_VIP, reserved);
         }
-        // baseline: partial units are not returned
+        available += reserved;       // all-or-nothing: give units back
         return new Result(Status.INSUFFICIENT_STOCK, 0);
     }
 }
